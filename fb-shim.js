@@ -20,11 +20,12 @@ const colorOf = id => { let n = 0; for (const c of String(id)) n = (n * 31 + c.c
 
 /* 登入畫面 */
 const css = document.createElement('style');
-css.textContent = '.fbg{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--bg,#efeae0);padding:16px}' +
-  '.fbg .box{max-width:420px;width:100%;background:var(--panel,#fff);border-radius:24px;padding:32px 28px;box-shadow:0 0 0 1px var(--hair,rgba(0,0,0,.08)),0 20px 40px -20px rgba(0,0,0,.25);text-align:center}' +
-  '.fbg h1{font-size:22px;margin:0 0 6px}.fbg p{color:var(--ink-2,#5b5850);font-size:14px;line-height:1.7;margin:8px 0 18px}.fbg .em{font-family:var(--num);color:var(--ink,#222)}' +
-  '.fbg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:var(--ink,#24231f);color:var(--panel,#fff);font-size:14px;font-weight:500;margin:4px}' +
-  '.fbg button.ghost{background:transparent;color:var(--ink-2,#5b5850);box-shadow:inset 0 0 0 1px var(--hair-2,rgba(0,0,0,.15))}';
+css.textContent = '.fbg{position:fixed;inset:0;z-index:999;display:grid;place-items:center;overflow:hidden;padding:20px;color:var(--ink,#14191c);background:linear-gradient(180deg,var(--pg0,#eef0f2),var(--pg2,#dfe3e6))}' +
+  '.fbg::before{content:"";position:absolute;left:50%;top:50%;width:min(1500px,150vw);aspect-ratio:1600/651;transform:translate(-50%,-62%);background:url(tw/lie.webp) center/contain no-repeat}@media(max-width:760px){.fbg::before{width:172vw;left:58%;top:calc(50% - 205px);transform:translate(-50%,-50%)}}' +
+  '.fbg .box{position:relative;box-sizing:border-box;max-width:440px;width:100%;background:var(--bg,#fff);border-radius:14px;padding:28px 28px 24px;box-shadow:0 24px 60px rgba(20,28,34,.22),0 2px 6px rgba(20,28,34,.08)}' +
+  '.fbg h1{font:700 27px/1.3 var(--serif,serif);margin:0 0 8px}.fbg p{color:var(--ink-2,#3f484e);font-size:16px;line-height:1.7;margin:0 0 20px}.fbg small{font-size:14.5px}.fbg .em{font-family:var(--num);font-weight:600;color:var(--ink,#14191c);overflow-wrap:anywhere}' +
+  '.fbg button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:42px;padding:8px 18px;border-radius:8px;background:var(--ink,#14191c);color:var(--bg,#fff);font-size:16px;font-weight:500;margin:0 8px 4px 0}.fbg button:hover{opacity:.86}.fbg button:focus-visible{outline:2px solid var(--acc,#3b7a0a);outline-offset:3px}' +
+  '.fbg button.ghost{background:none;color:var(--ink-2,#3f484e);box-shadow:inset 0 0 0 1px var(--hair-2,#cad2d6)}';
 document.head.append(css);
 let gateEl = null;
 function gate(title, msg, btns) {
@@ -160,8 +161,8 @@ window.FB_SYNC_ACCESS = async function () {
 window.FB_ADMIN = function (frag) {
   setTimeout(() => window.FB_SYNC_ACCESS(), 500);
   const A = window.APP, h = A.h;
-  const sec = (title, sub, ...kids) => h('section', { class: 'bz' }, h('div', { class: 'core' }, h('div', { class: 'ch' }, h('h2', null, title), sub ? h('small', null, sub) : ''), h('div', { class: 'pad', style: 'display:flex;flex-direction:column;gap:12px' }, ...kids)));
-  const who = h('div', { class: 'muted' }, '目前登入：' + (me ? (me.displayName || '') + '（' + me.email + '）' : '') + (isAdmin ? '．管理者' : '．成員'));
+  const sec = (title, sub, ...kids) => A.admSec('fb-' + title, title, sub, h('div', { style: 'display:flex;flex-direction:column;gap:12px;max-width:760px' }, ...kids));
+  const who = h('div', { class: 'muted' }, '目前登入：' + (me ? (me.displayName || '') + '（' + me.email + '）' : '') + (isAdmin ? '，管理者' : '，成員'));
   const out = h('button', { class: 'btn sm', type: 'button', onclick: logout }, '登出');
   if (!isAdmin) { frag.append(sec('帳號', '', h('div', { style: 'display:flex;gap:12px;align-items:center;flex-wrap:wrap' }, who, out))); return; }
   const ta1 = h('textarea', { class: 'in', rows: 6, placeholder: '一行一個 email', id: 'fb-emails' }), ta2 = h('textarea', { class: 'in', rows: 3, placeholder: '一行一個 email', id: 'fb-admins' });
@@ -171,7 +172,7 @@ window.FB_ADMIN = function (frag) {
   const save = h('button', { class: 'btn sm', type: 'button', onclick: async () => {
     const admins = parse(ta2); if (!admins.includes(lc(me.email))) admins.push(lc(me.email));
     try { await fs.doc('config/access').set({ emails: parse(ta1), admins }); A.toast('登入名單已儲存。'); } catch (e) { A.toast('儲存失敗：' + ((e && e.message) || '')); } } }, '儲存名單');
-  frag.append(sec('登入名單', '用 Google 帳號的 email；不在名單上的人登入後看不到任何資料',
+  frag.append(sec('登入名單', '不在名單上的人登入後看不到任何資料',
     h('label', { class: 'muted' }, '成員（可以看、可以編輯）'), ta1, h('label', { class: 'muted' }, '管理者（另外可以改後台設定與名單）'), ta2,
     h('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' }, save, fromPeople, h('div', { style: 'flex:1' }), who, out)));
   const pick = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', id: 'fb-import' });
@@ -184,6 +185,6 @@ window.FB_ADMIN = function (frag) {
       catch (e) { A.toast('匯入失敗：' + ((e && e.message) || '')); } });
     pick.value = '';
   });
-  frag.append(sec('匯入資料', '把舊平台匯出的 JSON 一次寫進來（搬家時用一次）', h('div', null, pick, h('button', { class: 'btn sm', type: 'button', onclick: () => pick.click() }, '選擇 JSON 檔'))));
+  frag.append(sec('匯入資料', '還原備份，或匯入草案修訂的 JSON 檔', h('div', null, pick, h('button', { class: 'btn sm', type: 'button', onclick: () => pick.click() }, '選擇 JSON 檔'))));
 };
 })();
